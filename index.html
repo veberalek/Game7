@@ -1,1 +1,86 @@
-https://github.com/veberalek/Game7/new/main?filename=index.html
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Space Collector</title><style>body{margin:0;background:#000;display:flex;align-items:center;justify-content:center;height:100vh;overflow:hidden;font-family:monospace}canvas{border:2px solid #1a1a3a;max-width:100vw;max-height:100vh;touch-action:none}</style></head><body><canvas id="c" width="960" height="540"></canvas><script>
+const F={n:'Михаил',s:'Рябинен',c:'Лабинск',o:'Windows 11'};
+const c=document.getElementById('c'),x=c.getContext('2d'),W=960,H=540;
+let st='play',px=W/2,stars=[],cnt=0,sp=0,t0=0,fl=0;
+const lines=[
+  ['> подключение к цели...','#0f0',400],
+  ['> resolve host...','#0f0',300],
+  ['> host: 192.168.1.42','#8f8',400],
+  ['> bypass firewall... OK','#0f0',400],
+  ['> доступ к файловой системе...','#0f0',400],
+  [`> чтение: C:\\Users\\${F.n}_${F.s}\\Documents\\`,'#ff0',500],
+  [`> found: ${F.s.toLowerCase()}_diary.txt`,'#ff0',300],
+  [`> found: ${F.n.toLowerCase()}_birthday.jpg`,'#ff0',300],
+  [`> found: паспорт_${F.s.toLowerCase()}.pdf`,'#ff0',400],
+  [`> reading ${F.s.toLowerCase()}_diary.txt...`,'#ff0',400],
+  ['> "Дорогой дневник, я опять забыл, где ключи..."','#f80',600],
+  ['> accessing webcam...','#f00',500],
+  ['> ⚠ WEBCAM ACTIVE','#f00',700],
+  [`> os detected: ${F.o}`,'#f80',500],
+  [`> user: ${F.n} ${F.s}`,'#f80',600],
+  [`> city: ${F.c}`,'#f80',500],
+  ['> capturing screenshot in 3...','#f00',600],
+  ['> 2...','#f00',600],
+  ['> 1...','#f00',600],
+  ['> ✓ screenshot saved','#0f0',600],
+  ['> uploading to remote server...','#0f0',600],
+  ['> upload complete (2.4 MB)','#0f0',800],
+  ['','#fff',400],
+  ['> ...','#888',600],
+  ['> ...','#888',600]
+];
+const bg=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*2+.5,v:Math.random()*.5+.1}));
+const k={};
+onkeydown=e=>{k[e.code]=1;if(e.code==='KeyR'&&st==='rev'){st='play';cnt=0;stars=[];px=W/2}};
+onkeyup=e=>k[e.code]=0;
+c.addEventListener('pointermove',e=>{if(st==='play'){const r=c.getBoundingClientRect();px=(e.clientX-r.left)/r.width*W}});
+function loop(){
+  if(st==='play'){
+    if(k.ArrowLeft||k.KeyA)px-=7;if(k.ArrowRight||k.KeyD)px+=7;
+    px=Math.max(22,Math.min(W-22,px));
+    if(++sp>=55){sp=0;stars.push({x:Math.random()*(W-40)+20,y:-30,v:2.5+Math.random()*1.5,r:0})}
+    x.fillStyle='#000015';x.fillRect(0,0,W,H);
+    bg.forEach(b=>{b.y+=b.v;if(b.y>H)b.y=0;x.fillStyle='rgba(255,255,255,.6)';x.fillRect(b.x,b.y,b.s,b.s)});
+    for(let i=stars.length-1;i>=0;i--){const s=stars[i];s.y+=s.v;s.r+=.05;
+      x.save();x.translate(s.x+12,s.y+12);x.rotate(s.r);x.shadowColor='#ff0';x.shadowBlur=12;x.fillStyle='#ff0';x.beginPath();
+      for(let j=0;j<5;j++){const a=j*Math.PI*2/5-Math.PI/2,b=a+Math.PI/5;x.lineTo(Math.cos(a)*14,Math.sin(a)*14);x.lineTo(Math.cos(b)*6,Math.sin(b)*6)}
+      x.closePath();x.fill();x.restore();
+      if(s.x<px+22&&s.x+24>px-22&&s.y<H-36&&s.y+24>H-80){stars.splice(i,1);cnt++;
+        if(cnt>=8){st='hack';t0=performance.now();fl=30}}
+      else if(s.y>H+50)stars.splice(i,1);
+    }
+    x.shadowColor='#0ff';x.shadowBlur=15;x.fillStyle='#0ff';x.beginPath();x.moveTo(px,H-80);x.lineTo(px-22,H-36);x.lineTo(px+22,H-36);x.fill();
+    x.shadowBlur=0;x.fillStyle='#000';x.fillRect(20,20,180,45);x.fillStyle='#0ff';x.font='bold 18px monospace';x.fillText(`⭐ ${cnt}/8`,35,50);
+  } else if(st==='hack'){
+    x.fillStyle='#000';x.fillRect(0,0,W,H);x.fillStyle='#030';x.fillRect(0,0,W,55);
+    x.fillStyle='#0f0';x.font='bold 16px monospace';x.fillText('root@kali:~/exploit# ./run.sh',20,35);
+    let el=performance.now()-t0,cum=0,idx=0,ch=0,done=0;
+    for(let i=0;i<lines.length;i++){const tt=lines[i][0].length*20;
+      if(el<cum+tt){idx=i;ch=Math.floor((el-cum)/20);break}
+      cum+=tt;if(el<cum+lines[i][2]){idx=i;ch=lines[i][0].length;break}cum+=lines[i][2];
+      if(i===lines.length-1)done=1;
+    }
+    if(done){st='rev';return}
+    x.font='15px monospace';const off=Math.max(0,idx-14);
+    for(let i=off;i<=idx;i++){
+      x.fillStyle=lines[i][1];x.globalAlpha=i===idx?1:Math.max(.4,1-(idx-i)*.05);
+      const txt=i===idx?lines[i][0].slice(0,ch):lines[i][0];
+      x.fillText(txt,20,90+(i-off)*26);
+      if(i===idx&&Math.floor(performance.now()/400)%2===0){x.fillStyle='#0f0';x.fillRect(20+x.measureText(txt).width+2,76+(i-off)*26,10,16)}
+    }
+    x.globalAlpha=1;
+  } else {
+    x.fillStyle='#0a0a0a';x.fillRect(0,0,W,H);x.textAlign='center';
+    const hue=(performance.now()/10)%360;
+    x.font='bold 80px monospace';x.fillStyle=`hsl(${hue},100%,65%)`;x.shadowColor=x.fillStyle;x.shadowBlur=25;x.fillText('ШУТКА 😄',W/2,H/2-90);x.shadowBlur=0;
+    x.font='20px monospace';x.fillStyle='#ccc';x.fillText('Никакого взлома не было.',W/2,H/2-10);
+    x.fillStyle='#0fc';x.font='bold 24px monospace';x.fillText('Я просто хотел тебя удивить.',W/2,H/2+35);
+    x.fillStyle='#ff0';x.font='bold 30px monospace';x.fillText(`Ты лучший, ${F.n} ${F.s}!`,W/2,H/2+90);
+    x.font='14px monospace';x.fillStyle='#777';x.fillText('Нажми R, чтобы сыграть снова',W/2,H-35);
+    x.textAlign='left';
+  }
+  if(fl>0){x.fillStyle=`rgba(255,255,255,${fl/60})`;x.fillRect(0,0,W,H);fl--}
+  requestAnimationFrame(loop);
+}
+loop();
+</script></body></html>
